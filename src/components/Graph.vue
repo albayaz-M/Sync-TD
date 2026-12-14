@@ -44,6 +44,11 @@
           <font-awesome-icon icon="bullseye" class="mr-1"></font-awesome-icon>
           {{ $t('threatmodel.pentestingStart.button') }}
         </button>
+        <button class="btn btn-sm btn-outline-danger td-delete-threats-btn" @click="deleteAllThreats"
+          :disabled="threadStats.total === 0" title="Delete all threats from this DFD">
+          <font-awesome-icon icon="trash" class="mr-1"></font-awesome-icon>
+          Delete all threats
+        </button>
       </div>
 
       <!-- ⬇️ Keep your button; bind aria-expanded for accessibility -->
@@ -306,7 +311,8 @@
   color: #dc3545;
 }
 
-.td-pentesting-btn:hover:not(:disabled) {
+.td-pentesting-btn:hover:not(:disabled),
+.td-delete-threats-btn:hover {
   background: #dc3545;
   color: white;
 }
@@ -503,6 +509,8 @@ import stencil from '@/service/x6/stencil.js';
 import tmActions from '@/store/actions/threatmodel.js';
 import threatImportService from '@/service/threatImportService.js';
 import processImportService from '@/service/processImportService.js';
+import clearAllThreats from '@/service/threats/clearAllThreats.js';
+import { CELL_UNSELECTED } from '@/store/actions/cell.js';
 
 export default {
     name: 'TdGraph',
@@ -743,6 +751,54 @@ export default {
             this.$toast.success(
                 `🎯 Pentesting enabled! Target: ${calculatedDays} days (${totalThreats} threats ÷ 10 per half-day) - Started: ${dateString}`
             );
+        },
+        async deleteAllThreats() {
+            const cells = this.graph.toJSON().cells;
+            const threatCount = cells.reduce((total, cell) => {
+                return total + (cell.data && Array.isArray(cell.data.threats) ? cell.data.threats.length : 0);
+            }, 0);
+
+            if (threatCount === 0) {
+                return;
+            }
+
+            const confirmed = await this.$bvModal.msgBoxConfirm(
+                `Delete all ${threatCount} threats from this DFD? This action cannot be undone.`,
+                {
+                    title: 'Delete all threats',
+                    okVariant: 'danger',
+                    okTitle: 'Delete all',
+                    cancelTitle: 'Cancel',
+                    hideHeaderClose: true,
+                    centered: true
+                }
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            const clearThreats = () => {
+                const diagramData = this.graph.toJSON();
+                clearAllThreats(diagramData.cells);
+                this.graph.fromJSON(diagramData);
+                this.$store.dispatch(CELL_UNSELECTED);
+
+                const updated = Object.assign({}, this.diagram);
+                updated.cells = [...this.graph.toJSON().cells];
+                this.$store.dispatch(tmActions.diagramModified, updated);
+                this.$store.dispatch(tmActions.modified);
+            };
+            const history = this.graph.getPlugin('history');
+
+            if (history && history.batch) {
+                history.batch(clearThreats);
+            } else {
+                clearThreats();
+            }
+
+            this.$forceUpdate();
+            this.$toast.success(`Deleted all ${threatCount} threats from this DFD`);
         },
         handleMergeDiagrams(payload) {
             const { sourceDiagram, sourceProcessId, targetProcessId, mergeMode } = payload;
