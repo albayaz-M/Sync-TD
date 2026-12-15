@@ -190,6 +190,8 @@ const eng = {
             exportType: 'Export Type',
             includeThreats: 'Include Threat Details',
             includeThreatsTooltip: 'Include full threat information (names, descriptions, severity) instead of just threat count',
+            includeOutOfScope: 'Include Out of Scope Processes',
+            includeOutOfScopeTooltip: 'Include processes marked as out of scope in the export',
             data: 'Process Data (JSON)',
             totalProcesses: 'Total Processes',
             totalFlows: 'Total Flows',

@@ -8,15 +8,17 @@
  * Returns array of {id, name, description, type, url, method, parameters, threats}
  * @param {object} diagram - The diagram containing cells
  * @param {boolean} includeThreats - Whether to include full threat details (array) or just count
+ * @param {boolean} includeOutOfScope - Whether to include out-of-scope processes
  * @returns {array} - Array of process objects
  */
-export const extractProcesses = (diagram, includeThreats = false) => {
+export const extractProcesses = (diagram, includeThreats = false, includeOutOfScope = true) => {
     if (!diagram || !diagram.cells) return [];
     
     return diagram.cells
         .filter(cell => {
             // Include Actor, Process, Store, Data Store, and External Entity types
             return cell.data && 
+                   (includeOutOfScope || cell.data.outOfScope !== true) &&
                    (cell.data.type === 'tm.Actor' || 
                     cell.data.type === 'tm.Process' || 
                     cell.data.type === 'tm.Store' ||
@@ -88,10 +90,11 @@ export const extractFlows = (diagram, includeThreats = false) => {
  * @param {object} diagram - The diagram to export from
  * @param {string} includeType - 'all', 'processes', or 'flows'
  * @param {boolean} includeThreats - Whether to include full threat details (array) or just count
+ * @param {boolean} includeOutOfScope - Whether to include out-of-scope processes
  * @returns {object} - Export data object
  */
-export const generateExportData = (diagram, includeType = 'all', includeThreats = false) => {
-    const processes = includeType === 'flows' ? [] : extractProcesses(diagram, includeThreats);
+export const generateExportData = (diagram, includeType = 'all', includeThreats = false, includeOutOfScope = true) => {
+    const processes = includeType === 'flows' ? [] : extractProcesses(diagram, includeThreats, includeOutOfScope);
     const flows = includeType === 'processes' ? [] : extractFlows(diagram, includeThreats);
     
     return {

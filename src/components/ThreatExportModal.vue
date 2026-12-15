@@ -18,13 +18,22 @@
                         :options="exportTypeOptions"
                         @change="loadExportData"
                     ></b-form-radio-group>
-                    <div class="include-threats-inline">
+                    <div class="export-option-inline">
                         <b-form-checkbox
                             v-model="includeThreats"
                             @change="loadExportData"
                             :title="$t('threatmodel.exportThreats.includeThreatsTooltip')"
                         >
                             {{ $t('threatmodel.exportThreats.includeThreats') }}
+                        </b-form-checkbox>
+                    </div>
+                    <div class="export-option-inline">
+                        <b-form-checkbox
+                            v-model="includeOutOfScope"
+                            @change="loadExportData"
+                            :title="$t('threatmodel.exportThreats.includeOutOfScopeTooltip')"
+                        >
+                            {{ $t('threatmodel.exportThreats.includeOutOfScope') }}
                         </b-form-checkbox>
                     </div>
                 </div>
@@ -112,6 +121,7 @@ export default {
         return {
             exportType: 'all',
             includeThreats: false,
+            includeOutOfScope: true,
             exportTypeOptions: [
                 { value: 'all', text: 'All (Processes & Flows)' },
                 { value: 'processes', text: 'Processes Only' },
@@ -146,7 +156,8 @@ export default {
             this.exportData = threatExportService.generateExportData(
                 this.diagram,
                 this.exportType,
-                this.includeThreats
+                this.includeThreats,
+                this.includeOutOfScope
             );
             this.exportJsonString = threatExportService.formatExportJson(this.exportData);
         },
@@ -196,13 +207,13 @@ export default {
     gap: 24px;
 }
 
-.include-threats-inline {
+.export-option-inline {
     display: flex;
     align-items: center;
     min-width: 220px;
 }
 
-.include-threats-inline .custom-control {
+.export-option-inline .custom-control {
     margin-bottom: 0;
 }
 
