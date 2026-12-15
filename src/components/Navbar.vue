@@ -22,6 +22,24 @@
             v-b-tooltip.hover :title="$t('nav.logOut')"
           ></font-awesome-icon>
         </b-nav-item>
+        <b-nav-item-dropdown id="nav-dfd-agents" text="DFD Agents" right>
+          <b-dropdown-item
+            href="https://syncfusion.boldagent.ai/app/workspace/chat/agents/687255b9-e6ec-41fa-a12a-0a79f5490fce?workspace=1"
+            target="_blank"
+            rel="noopener noreferrer"
+            id="nav-dfd-process"
+          >
+            DFD Process Creation
+          </b-dropdown-item>
+          <b-dropdown-item
+            href="https://syncfusion.boldagent.ai/app/workspace/chat/agents/3d68d0ee-63de-4e82-8ca0-2ee5419af250?workspace=1"
+            target="_blank"
+            rel="noopener noreferrer"
+            id="nav-dfd-threat"
+          >
+            DFD Threat Creation
+          </b-dropdown-item>
+        </b-nav-item-dropdown>
         <b-nav-item
           href="https://www.threatdragon.com/docs/"
           target="_blank"
